@@ -16,6 +16,12 @@ manifold::Manifold LevelSet(double(^block)(manifold::vec3),
                             double tolerance,
                             bool canParallel);
 
+// Split and SplitByPlane return std::pair, and Swift 6.5 requires reading a pair's members to be
+// marked unsafe, which compilers before 6.2 don't understand. These return the two halves as a
+// vector instead: first the intersection or the side the normal points to, then the rest.
+std::vector<manifold::Manifold> Split(const manifold::Manifold& manifold, const manifold::Manifold& cutter);
+std::vector<manifold::Manifold> SplitByPlane(const manifold::Manifold& manifold, manifold::vec3 normal, double originOffset);
+
 // ExecutionContext copies share their state, so these take the context by value. That lets Swift
 // call them on a context it never mutates, while another thread cancels it.
 void Cancel(manifold::ExecutionContext context);

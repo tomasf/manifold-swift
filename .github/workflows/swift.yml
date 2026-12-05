@@ -12,8 +12,14 @@ on:
 jobs:
   build-and-test:
     strategy:
+      # Let every platform finish, so one failing doesn't hide the others' results.
+      fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-latest, windows-latest]
+        # windows-2022 rather than windows-latest: the newer images ship Visual Studio
+        # 2026, whose C++ standard library refuses any Clang older than 22. The Swift
+        # toolchain's Clang (21 as of Swift 6.4.3) can't compile C++ there yet. Move
+        # back once a Swift release ships Clang 22.
+        os: [macos-15, ubuntu-latest, windows-2022]
 
     runs-on: ${{ matrix.os }}
 
