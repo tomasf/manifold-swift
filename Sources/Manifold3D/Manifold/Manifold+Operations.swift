@@ -63,8 +63,8 @@ public extension Manifold {
     /// - Parameter cutter: The manifold to split by.
     /// - Returns: A tuple where the first element is the intersection and the second is the difference.
     func split(by cutter: Manifold) -> (Manifold, Manifold) {
-        let results = mesh.Split(cutter.mesh)
-        return (Manifold(results.first), Manifold(results.second))
+        let results = bridge.Split(mesh, cutter.mesh).map(Manifold.init)
+        return (results[0], results[1])
     }
 
     /// Splits this manifold by a plane.
@@ -72,8 +72,8 @@ public extension Manifold {
     /// - Parameter originOffset: The distance from the origin to the plane along the normal.
     /// - Returns: A tuple of the geometry on each side of the plane.
     func split(by plane: Vector, originOffset: Double) -> (Manifold, Manifold) {
-        let results = mesh.SplitByPlane(plane.vec3, originOffset)
-        return (Manifold(results.first), Manifold(results.second))
+        let results = bridge.SplitByPlane(mesh, plane.vec3, originOffset).map(Manifold.init)
+        return (results[0], results[1])
     }
 
     /// Trims this manifold to the half-space on the side of the plane facing away from the normal.

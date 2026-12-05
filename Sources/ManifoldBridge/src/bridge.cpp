@@ -70,6 +70,16 @@ manifold::Manifold LevelSet(double(^block)(manifold::vec3),
     return manifold::Manifold::LevelSet(block, bounds, edgeLength, level, tolerance, canParallel);
 }
 
+std::vector<manifold::Manifold> Split(const manifold::Manifold& manifold, const manifold::Manifold& cutter) {
+    auto [first, second] = manifold.Split(cutter);
+    return {first, second};
+}
+
+std::vector<manifold::Manifold> SplitByPlane(const manifold::Manifold& manifold, manifold::vec3 normal, double originOffset) {
+    auto [first, second] = manifold.SplitByPlane(normal, originOffset);
+    return {first, second};
+}
+
 void Cancel(manifold::ExecutionContext context) {
     context.Cancel();
 }

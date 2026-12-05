@@ -60,6 +60,29 @@ import Testing
     #expect(!negative.isEmpty)
 }
 
+@Test func `split by manifold returns the intersection first and the difference second`() {
+    let solid: TestManifold = .cube(size: TestVec3(x: 2, y: 2, z: 2), center: true)
+    let cutter: TestManifold = .cube(size: TestVec3(x: 1, y: 1, z: 1))
+
+    let (intersection, difference) = solid.split(by: cutter)
+
+    #expect(abs(intersection.volume - solid.boolean(.intersection, with: cutter).volume) <= 1e-9)
+    #expect(abs(difference.volume - solid.boolean(.difference, with: cutter).volume) <= 1e-9)
+    #expect(abs(intersection.volume - 1) <= 1e-9)
+    #expect(abs(difference.volume - 7) <= 1e-9)
+}
+
+@Test func `split by plane returns the side the normal points to first`() {
+    let solid: TestManifold = .cube(size: TestVec3(x: 2, y: 2, z: 2), center: true)
+
+    let (positive, negative) = solid.split(by: TestVec3(x: 0, y: 0, z: 1), originOffset: 0.5)
+
+    TestSupport.expectVec3Close(positive.bounds.min, TestVec3(x: -1, y: -1, z: 0.5))
+    TestSupport.expectVec3Close(positive.bounds.max, TestVec3(x: 1, y: 1, z: 1))
+    TestSupport.expectVec3Close(negative.bounds.min, TestVec3(x: -1, y: -1, z: -1))
+    TestSupport.expectVec3Close(negative.bounds.max, TestVec3(x: 1, y: 1, z: 0.5))
+}
+
 @Test func `trim by plane returns expected half-space result`() {
     let solid: TestManifold = .cube(size: TestVec3(x: 2, y: 2, z: 2), center: true)
 
